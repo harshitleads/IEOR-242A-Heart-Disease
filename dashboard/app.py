@@ -45,6 +45,7 @@ smoking_status = st.selectbox("Smoking status", ["never smoked", "formerly smoke
 # Build a single-row dataframe with the SAME feature names as training data
 # Update these column names to match your dataset exactly.
 # Build full feature row with defaults
+# Start with defaults for ALL features
 row = {
     "Age": age,
     "Sex": sex,
@@ -53,27 +54,28 @@ row = {
     "MaxHR": maxhr,
     "smoking_status": smoking_status,
 
-    # ---- DEFAULTS for remaining features ----
     "RestingBP": 120,
     "Cholesterol": 200,
     "FastingBS": 0,
     "RestingECG": "Normal",
     "ChestPainType": "ATA",
     "ST_Slope": "Up",
+
     "avg_glucose_level": 100,
     "bmi": 25,
+
     "hypertension": 0,
     "stroke": 0,
+    "Ob": 0,
+
     "ever_married": "Yes",
     "Residence_type": "Urban",
-    "work_type": "Private",
-    "Ob": 0
+    "work_type": "Private"
 }
 
-row = pd.DataFrame([row])
+row = pd.DataFrame([row])[model.feature_names_in_]
 
 st.markdown("---")
-
 
 if st.button("Predict Risk"):
     try:
