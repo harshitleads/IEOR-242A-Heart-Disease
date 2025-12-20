@@ -1,0 +1,75 @@
+import streamlit as st
+import pandas as pd
+import pickle
+
+st.set_page_config(page_title="Heart Disease Risk Predictor", layout="centered")
+
+THRESHOLD = 0.57  # from your report
+
+@st.cache_resource
+def load_model():
+    with open("model.pkl", "rb") as f:
+        return pickle.load(f)
+
+model = load_model()
+
+st.title("Heart Disease Risk Predictor")
+st.caption("Logistic Regression (interpretable baseline). Educational use only.")
+
+st.markdown("### Enter patient features")
+
+# NOTE: These must match column names in your training CSV.
+# If your CSV column names differ, update these keys to match EXACTLY.
+age = st.number_input("Age", min_value=1, max_value=120, value=50)
+sex = st.selectbox("Sex", ["Male", "Female"])
+exercise_angina = st.selectbox("Exercise-induced angina", ["Y", "N"])
+oldpeak = st.number_input("ST Depression (Oldpeak)", min_value=-5.0, max_value=10.0, value=1.0, step=0.1)
+
+# Optional common fields (include only if they exist in your dataset)
+maxhr = st.number_input("Max Heart Rate (MaxHR)", min_value=1, max_value=250, value=140)
+smoking_status = st.selectbox("Smoking status", ["never smoked", "formerly smoked", "smokes", "Unknown"])
+
+# Build a single-row dataframe with the SAME feature names as training data
+# Update these column names to match your dataset exactly.
+# Build full feature row with defaults
+row = {
+    "Age": age,
+    "Sex": sex,
+    "ExerciseAngina": exercise_angina,
+    "Oldpeak": oldpeak,
+    "MaxHR": maxhr,
+    "smoking_status": smoking_status,
+
+    # ---- DEFAULTS for remaining features ----
+    "RestingBP": 120,
+    "Cholesterol": 200,
+    "FastingBS": 0,
+    "RestingECG": "Normal",
+    "ChestPainType": "ATA",
+    "ST_Slope": "Up",
+    "avg_glucose_level": 100,
+    "bmi": 25,
+    "hypertension": 0,
+    "stroke": 0,
+    "ever_married": "Yes",
+    "Residence_type": "Urban",
+    "work_type": "Private",
+    "Ob": 0
+}
+
+row = pd.DataFrame([row])
+
+st.markdown("---")
+
+
+if st.button("Predict Risk"):
+    prob = model.predict_proba(row)[0, 1]
+    st.metric("Predicted probability of heart disease", f"{prob:.3f}")
+
+    label = "High risk" if prob >= THRESHOLD else "Lower risk"
+    st.write(f"**Classification @ threshold {THRESHOLD:.2f}: {label}**")
+
+    st.info("Interpretation: Higher probability indicates higher modeled risk. Use as a screening aid, not a diagnosis.")
+    st.caption(
+    "Note: Some clinical variables are held at baseline values for demonstration purposes."
+)
