@@ -1,12 +1,22 @@
 import streamlit as st
 import pandas as pd
 import pickle
+import os
 
 st.set_page_config(page_title="Heart Disease Risk Predictor", layout="centered")
 
-THRESHOLD = 0.57  # from your report
-
-import os
+# THRESHOLD = 0.57  # from your report
+threshold = st.slider(
+    "Decision threshold (ROC tradeoff)",
+    min_value=0.1,
+    max_value=0.9,
+    value=0.57,
+    step=0.01
+)
+st.caption(
+    "Adjusts the probability cutoff used to classify risk. "
+    "Lower values favor sensitivity; higher values favor specificity."
+)
 
 @st.cache_resource
 def load_model():
@@ -66,13 +76,18 @@ st.markdown("---")
 
 
 if st.button("Predict Risk"):
+    try:
+        prob = model.predict_proba(row)[0, 1]
+    except Exception as e:
+        st.error("Model input schema mismatch. Please check feature names.")
+        st.stop()
     prob = model.predict_proba(row)[0, 1]
     st.metric("Predicted probability of heart disease", f"{prob:.3f}")
 
-    label = "High risk" if prob >= THRESHOLD else "Lower risk"
-    st.write(f"**Classification @ threshold {THRESHOLD:.2f}: {label}**")
-
+    label = "High risk" if prob >= threshold else "Lower risk"
+    st.write(f"**Classification @ threshold {threshold:.2f}: {label}**")
+    
     st.info("Interpretation: Higher probability indicates higher modeled risk. Use as a screening aid, not a diagnosis.")
     st.caption(
-    "Note: Some clinical variables are held at baseline values for demonstration purposes."
-)
+        "Note: Some clinical variables are held at baseline values for demonstration purposes."
+    )
