@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 import pickle
 import os
+import plotly.express as px
+
 
 st.set_page_config(page_title="Heart Disease Risk Predictor", layout="centered")
 
@@ -73,7 +75,7 @@ row = {
     "work_type": "Private"
 }
 
-row = pd.DataFrame([row])[model.feature_names_in_]
+row = pd.DataFrame([row])
 
 st.markdown("---")
 
@@ -81,15 +83,25 @@ if st.button("Predict Risk"):
     try:
         prob = model.predict_proba(row)[0, 1]
     except Exception as e:
-        st.error("Model input schema mismatch. Please check feature names.")
+        st.error(f"Prediction failed: {e}")
         st.stop()
-    prob = model.predict_proba(row)[0, 1]
+
     st.metric("Predicted probability of heart disease", f"{prob:.3f}")
+    fig = px.bar(
+        x=["No Heart Disease", "Heart Disease"],
+        y=[1 - prob, prob],
+        labels={"x": "Outcome", "y": "Probability"},
+        title="Predicted Risk Distribution",
+        text_auto=".2f"
+    )
+    
+    fig.update_layout(yaxis_range=[0, 1])
+    st.plotly_chart(fig, use_container_width=True)
 
     label = "High risk" if prob >= threshold else "Lower risk"
     st.write(f"**Classification @ threshold {threshold:.2f}: {label}**")
-    
-    st.info("Interpretation: Higher probability indicates higher modeled risk. Use as a screening aid, not a diagnosis.")
-    st.caption(
-        "Note: Some clinical variables are held at baseline values for demonstration purposes."
+
+    st.info(
+        "Interpretation: Higher probability indicates higher modeled risk. "
+        "Use as a screening aid, not a diagnosis."
     )
