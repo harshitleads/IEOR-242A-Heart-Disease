@@ -40,6 +40,9 @@ model = Pipeline(steps=[
 
 model.fit(X, y)
 
+# AFTER fitting the pipeline
+# 👇 ADD THIS
+
 with open("model.pkl", "wb") as f:
     pickle.dump(model, f)
 
