@@ -6,9 +6,12 @@ st.set_page_config(page_title="Heart Disease Risk Predictor", layout="centered")
 
 THRESHOLD = 0.57  # from your report
 
+import os
+
 @st.cache_resource
 def load_model():
-    with open("model.pkl", "rb") as f:
+    model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
+    with open(model_path, "rb") as f:
         return pickle.load(f)
 
 model = load_model()
