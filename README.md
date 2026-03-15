@@ -1,26 +1,63 @@
-# Heart Disease Risk Prediction (IEOR 242A)
+# Heart Disease Risk Prediction
 
-This repository contains the final report, code, and data for the IEOR 242A project on heart disease risk prediction using interpretable machine learning models.
+Interpretable ML models for heart disease risk prediction with a focus on the 
+precision-recall tradeoff in high-stakes medical decisions.
 
-## Structure
+Built as a capstone for IEOR 242A at UC Berkeley. Live dashboard at 
+[ieor-242a-heart-disease.streamlit.app](https://ieor-242a-heart-disease.streamlit.app)
 
-- `data/`: Publicly available heart disease datasets used in the project
-- `notebook/`: Jupyter notebook containing data preprocessing, EDA, model training, and evaluation
-- `report/`: Final project report (PDF)
-- `docs/`: Project description and competition reference materials
-- `dashboard/`: Streamlit-based interactive dashboard for heart disease risk prediction (includes trained model and app code)
+---
 
-## Reproducibility
-All results in the report can be reproduced by running the notebook using the data provided.
+## The Core Question
 
-## Interactive Dashboard
-An interactive Streamlit dashboard has been deployed to demonstrate the trained Logistic Regression model.
+In medical risk prediction, false negatives (missing a sick patient) are far more 
+costly than false positives (flagging a healthy one). This project explores how 
+model choice and decision threshold interact to control that tradeoff.
 
-The dashboard allows users to input patient features, adjust the decision threshold, and view predicted risk probabilities in real time.
+## What We Compared
 
-**Live demo:** https://ieor-242a-heart-disease.streamlit.app  
-*(Educational demonstration only; not intended for clinical use.)*
+| Model | Approach | Key Tradeoff |
+|---|---|---|
+| Logistic Regression | Linear decision boundary, fully interpretable coefficients | Lower ceiling but explainable to clinicians |
+| Random Forest (base) | Ensemble of trees, captures non-linear patterns | Better accuracy, harder to explain |
+| Random Forest (tuned) | GridSearchCV hyperparameter optimization | Best raw performance, least interpretable |
+
+**Key finding:** Tuning the decision threshold on Logistic Regression recovered most 
+of the performance gap vs Random Forest, while keeping the model fully interpretable. 
+In clinical settings where explainability is a regulatory and trust requirement, 
+this is the more deployable model.
+
+## Threshold Optimization
+
+Default classifiers predict positive if probability > 0.5. We swept thresholds from 
+0.2 to 0.8 and evaluated precision, recall, and F1 at each point. Lowering the 
+threshold to ~0.35 significantly improved recall (catching more at-risk patients) 
+with acceptable precision loss. This is the core product decision in medical ML: 
+where you set the threshold is a values decision, not just a technical one.
+
+## Live Dashboard
+
+The Streamlit dashboard lets you input patient features, adjust the decision 
+threshold in real time, and see predicted risk probability change. Built to make 
+the threshold tradeoff tangible.
+
+[Open dashboard](https://ieor-242a-heart-disease.streamlit.app)
+
+*Educational demonstration only. Not intended for clinical use.*
+
+## Stack
+
+Python, scikit-learn, pandas, Streamlit, Jupyter
+
+## Repo Structure
+```
+data/        Public heart disease datasets
+notebook/    Full pipeline: EDA, preprocessing, model training, evaluation
+dashboard/   Streamlit app with trained model
+report/      Final project report (PDF)
+docs/        Project description and competition reference materials
+```
 
 ## Authors
-- Harshit Sharma  
-- Victor Xu
+
+Harshit Sharma, Victor Xu — UC Berkeley MEng IEOR
